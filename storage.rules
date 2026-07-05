@@ -1,0 +1,16 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() { return request.auth != null; }
+    function isSuperAdmin() { return isSignedIn() && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'superadmin'; }
+
+    match /vehicles/{companyId}/{vehicleId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && (isSuperAdmin() || firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.companyId == companyId);
+    }
+    match /drivers/{companyId}/{driverId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && (isSuperAdmin() || firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.companyId == companyId);
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "controlsv-functions",
+  "description": "Cloud Functions para ControlSV (crear usuarios, alertas, seed)",
+  "main": "index.js",
+  "engines": { "node": "20" },
+  "scripts": {
+    "lint": "echo 'lint placeholder'",
+    "shell": "firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.4.0",
+    "firebase-functions": "^5.0.0"
+  },
+  "private": true
+}

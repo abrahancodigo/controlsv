@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() { return request.auth != null; }
+    function userDoc() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function userRole() { return userDoc().role; }
+    function userCompanyId() { return userDoc().companyId; }
+    function isSuperAdmin() { return isSignedIn() && userRole() == 'superadmin'; }
+    function belongsToCompany(companyId) {
+      return isSuperAdmin() || (isSignedIn() && userCompanyId() == companyId);
+    }
+    function canWrite(role) {
+      return isSuperAdmin() || (isSignedIn() && role in ['superadmin','company_admin','mechanic','operator']);
+    }
+
+    // Colecciones por empresa
+    match /companies/{companyId} {
+      allow read: if belongsToCompany(companyId);
+      allow write: if isSuperAdmin();
+
+      match /vehicles/{id} {
+        allow read: if belongsToCompany(companyId);
+        allow write: if belongsToCompany(companyId) && canWrite(userRole());
+      }
+      match /drivers/{id} {
+        allow read: if belongsToCompany(companyId);
+        allow write: if belongsToCompany(companyId) && canWrite(userRole());
+      }
+      match /assignments/{id} {
+        allow read: if belongsToCompany(companyId);
+        allow write: if belongsToCompany(companyId) && canWrite(userRole());
+      }
+      match /maintenance/{id} {
+        allow read: if belongsToCompany(companyId);
+        allow write: if belongsToCompany(companyId) && canWrite(userRole());
+      }
+      match /inventory/{id} {
+        allow read: if belongsToCompany(companyId);
+        allow write: if belongsToCompany(companyId) && userRole() in ['superadmin','company_admin','mechanic'];
+      }
+      match /fuel/{id} {
+        allow read: if belongsToCompany(companyId);
+        allow write: if belongsToCompany(companyId) && canWrite(userRole());
+      }
+      match /costs/{id} {
+        allow read: if belongsToCompany(companyId);
+        allow write: if belongsToCompany(companyId) && canWrite(userRole());
+      }
+    }
+
+    // Top-level mirror (para el prototipo). En producción mover bajo /companies/{id}/...
+    match /vehicles/{id} {
+      allow read, write: if isSuperAdmin() || (isSignedIn() && resource.data.companyId == userCompanyId());
+    }
+    match /drivers/{id} { allow read, write: if isSuperAdmin() || (isSignedIn() && resource.data.companyId == userCompanyId()); }
+    match /maintenance/{id} { allow read, write: if isSuperAdmin() || (isSignedIn() && resource.data.companyId == userCompanyId()); }
+    match /inventory/{id} { allow read, write: if isSuperAdmin() || (isSignedIn() && resource.data.companyId == userCompanyId()); }
+    match /fuel/{id} { allow read, write: if isSuperAdmin() || (isSignedIn() && resource.data.companyId == userCompanyId()); }
+    match /costs/{id} { allow read, write: if isSuperAdmin() || (isSignedIn() && resource.data.companyId == userCompanyId()); }
+    match /assignments/{id} { allow read, write: if isSuperAdmin() || (isSignedIn() && resource.data.companyId == userCompanyId()); }
+
+    // Usuarios: solo el propio o súper admin
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isSuperAdmin());
+      allow create: if isSuperAdmin();
+      allow update, delete: if isSuperAdmin() || request.auth.uid == uid;
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "indexes": [
+    { "collectionGroup": "vehicles", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "companyId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" } ] },
+    { "collectionGroup": "vehicles", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "companyId", "order": "ASCENDING" }, { "fieldPath": "plate", "order": "ASCENDING" } ] },
+    { "collectionGroup": "maintenance", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "companyId", "order": "ASCENDING" }, { "fieldPath": "scheduledDate", "order": "DESCENDING" } ] },
+    { "collectionGroup": "maintenance", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "vehicleId", "order": "ASCENDING" }, { "fieldPath": "scheduledDate", "order": "DESCENDING" } ] },
+    { "collectionGroup": "fuel", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "companyId", "order": "ASCENDING" }, { "fieldPath": "date", "order": "DESCENDING" } ] },
+    { "collectionGroup": "fuel", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "vehicleId", "order": "ASCENDING" }, { "fieldPath": "date", "order": "DESCENDING" } ] },
+    { "collectionGroup": "costs", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "companyId", "order": "ASCENDING" }, { "fieldPath": "date", "order": "DESCENDING" } ] },
+    { "collectionGroup": "costs", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "vehicleId", "order": "ASCENDING" }, { "fieldPath": "date", "order": "DESCENDING" } ] },
+    { "collectionGroup": "drivers", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "companyId", "order": "ASCENDING" }, { "fieldPath": "status", "order": "ASCENDING" } ] },
+    { "collectionGroup": "inventory", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "companyId", "order": "ASCENDING" }, { "fieldPath": "category", "order": "ASCENDING" } ] },
+    { "collectionGroup": "assignments", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "companyId", "order": "ASCENDING" }, { "fieldPath": "active", "order": "ASCENDING" } ] }
+  ]
+}
